@@ -1,0 +1,18 @@
+{
+  "name": "the-last-call-greyhaven",
+  "version": "0.9.1",
+  "license": "MIT",
+  "private": true,
+  "engines": {"node": ">=22.14"},
+  "scripts": {
+    "build:web": "node web-build.cjs",
+    "test": "node --test test.cjs episode.test.cjs hosting.test.cjs",
+    "test:wire": "node --test wire.cjs",
+    "test:browser": "node --test browser.cjs experience.cjs",
+    "preflight": "node readiness.cjs",
+    "report": "node readiness.cjs --report",
+    "rehearse": "node rehearsal.cjs",
+    "start": "node server.js"
+  },
+  "dependencies": {"twilio": "6.4.1", "ws": "8.23.4"}
+}

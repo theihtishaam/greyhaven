@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101d22">
+<meta name="description" content="An interactive radio mystery. Listen to Eli’s last transmission, compare the power log and send one boat into Greyhaven Bay. Offline browser edition.">
+<title>Greyhaven Radio | Two Knocks</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg class="defs" aria-hidden="true"><defs>
+<symbol id="phone" viewBox="0 0 24 24"><path d="M5 3h4l2 6-3 2c1 2 3 4 5 5l2-3 6 2v4q0 3-4 2Q4 18 3 6q0-3 2-3Z"/></symbol>
+<symbol id="volume" viewBox="0 0 24 24"><path d="M3 9v6h4l5 4V5L7 9zM16 8q3 4 0 8M19 5q5 7 0 14"/></symbol>
+<symbol id="replay" viewBox="0 0 24 24"><path d="M3 4v7h7M3 10a9 9 0 1 1 2 8"/></symbol>
+<symbol id="send" viewBox="0 0 24 24"><path d="m3 11 18-8-8 18-2-8-8-2ZM11 13 21 3"/></symbol>
+<symbol id="tape-icon" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><circle cx="8" cy="11" r="2.3"/><circle cx="16" cy="11" r="2.3"/><path d="M8 13.3h8m-10 6 1.7-3.2h8.6L18 19"/></symbol>
+<symbol id="log-icon" viewBox="0 0 24 24"><path d="M14 2 4 14h7l-1 8 10-13h-7z"/></symbol>
+<symbol id="play-icon" viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z" fill="currentColor"/></symbol>
+<symbol id="harbor-icon" viewBox="0 0 24 24"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15m6 3V6"/></symbol>
+</defs></svg>
+<header>
+  <div class="brand"><svg viewBox="0 0 50 38" aria-hidden="true"><path d="M3 25Q-2 12 9 4M10 23Q6 13 15 8M47 25Q52 12 41 4M40 23Q44 13 35 8M17 35l8-21 8 21M20 29h10"/><circle cx="25" cy="12" r="3"/></svg>GREYHAVEN <span>RADIO</span></div>
+  <div class="toolbar"><button id="sound" aria-pressed="false"><svg><use href="#volume"/></svg><span>Sound off</span></button><button id="reset"><svg><use href="#replay"/></svg>New case</button></div>
+</header>
+<main>
+  <div class="headline">
+    <div><small id="folio">CASE 01 &nbsp; / &nbsp; THE MISSING LINEMAN</small>
+    <h1>Two <em>Knocks</em><b>.</b></h1></div>
+    <p>Find Eli before high tide.<br>Follow the knocks. Bring him home.</p>
+  </div>
+  <div class="desk">
+    <section class="line" id="operator" aria-label="Offline operator conversation">
+      <div class="caller"><div class="icon"><svg><use href="#phone"/></svg></div><div><h2>Nora Vale</h2><small id="status">OPERATOR &nbsp; / &nbsp; ON THE LINE</small></div>
+      <div class="scope"><svg id="wave" aria-hidden="true" viewBox="0 0 168 40"></svg></div></div>
+      <div class="history" role="log" aria-live="polite" aria-label="Transcript" tabindex="0"></div>
+      <button id="recording" aria-label="Listen to Eli’s last transmission" title="Play Eli’s last tape">
+        <span class="play-circle"><svg aria-hidden="true"><use href="#play-icon"/></svg></span>
+        <span class="tape-label"><small>23:47 &nbsp; / &nbsp; INCOMING</small>Eli’s last transmission</span>
+        <svg id="signal" viewBox="0 0 140 40" aria-hidden="true"></svg>
+        <svg class="cassette" aria-hidden="true"><use href="#tape-icon"/></svg>
+      </button>
+      <div class="actions">
+        <div id="taps" hidden aria-label="Eli’s signal">
+          <div class="rhythm"><span id="origin-label">ELI</span><strong id="target-beats"></strong></div>
+          <div class="rhythm"><span>YOU</span><strong id="your-beats" role="status"></strong></div>
+        </div>
+        <div id="quick"></div>
+        <form><label class="hidden" for="say">Message Nora</label><input maxlength="240" placeholder="Ask Nora a question…" id="say" autocomplete="off"><button aria-label="Send message"><svg><use href="#send"/></svg></button></form>
+      </div>
+      <button class="jump" id="to-chart"><svg aria-hidden="true"><use href="#harbor-icon"/></svg><span id="directions">Open harbour chart</span> ↓</button>
+    </section>
+    <section class="paper" id="chart" aria-label="Evidence and dispatch" tabindex="-1">
+      <div class="chart-h"><div><small id="remaining" aria-live="polite">HARBOUR CHART &nbsp; / &nbsp; 04</small><h2>Greyhaven Bay</h2></div><div class="clock">23:47<small>LAST SIGNAL</small></div></div>
+      <div class="map">
+      <svg viewBox="0 0 510 250" preserveAspectRatio="none" aria-hidden="true" class="coast">
+        <defs>
+          <pattern id="water" width="36" height="21" patternUnits="userSpaceOnUse"><path d="M0 .5H36M.5 0V21" stroke="#315d60" stroke-opacity=".16" fill="none"/></pattern>
+          <pattern id="land" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(38)"><rect width="5" height="5" fill="#e6dec3"/><path d="M0 0V5" stroke="#997d5d" stroke-width="1.1" opacity=".45"/></pattern>
+          <path id="shore" d="M-4-5H198L190 8 150 11 163 20 150 23 120 21 121 29 87 35 70 50 57 52 58 61 45 69 26 61 24 76 4 82-5 90Z M517-5H299L321 11 353 14 358 22 383 19 390 27 420 24 420 49 450 49 450 56 459 60 462 81 481 92 496 90 519 104Z M-6 140L17 149 14 159 41 164 57 155 70 160 72 170 96 177 88 199 97 216 143 213 161 224 185 235 181 247 200 255H-6Z M517 137L490 154 460 146 443 157 421 154 414 174 399 189 413 204 394 211 373 226 344 226 349 236 321 241 307 256H517Z"/>
+        </defs>
+        <rect width="510" height="250" fill="url(#water)"/>
+        <g fill="none" stroke="#47777a" stroke-opacity=".27"><use href="#shore" stroke-width="33" stroke-opacity=".11"/><use href="#shore" stroke-width="16"/><use href="#shore" fill="url(#land)" stroke="#446a68" stroke-width="2" stroke-opacity=".9"/><path d="M15 124H495M255 0V250" stroke-dasharray="3 5"/><circle cx="255" cy="124" r="87"/><circle cx="255" cy="124" r="68"/><circle cx="255" cy="124" r="35"/></g>
+        <g fill="#375b5a"><path d="m255 89 7 29 27 6-27 6-7 29-7-29-27-6 27-6Z"/><circle cx="255" cy="124" r="4" fill="#d3e0d3"/><path d="m35 106 6-6 6 6 6-6 6 6m399 8 6-6 6 6 6-6 6 6" stroke="#47777a" fill="none"/></g>
+        <path id="route" d="" stroke="#8e4824" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="4 6" fill="none"/>
+      </svg>
+      <span class="north">N</span><div id="sites"></div>
+      <div class="banks" hidden><span>West</span><span>East</span></div>
+      </div>
+      <div id="wire-reply" hidden role="status"><b></b><span></span></div>
+      <div class="evidence"><div><svg aria-hidden="true"><use href="#tape-icon"/></svg><small>01 &nbsp; LAST TAPE</small><strong id="tape">Unheard</strong></div><div><svg aria-hidden="true"><use href="#log-icon"/></svg><small>02 &nbsp; POWER LOG</small><strong id="log">Unchecked</strong></div></div>
+      <div class="decision"><div><small id="decision-label">RESCUE BOAT</small><div id="selection" aria-live="polite">Select a station on the map</div></div><button id="dispatch" disabled>Dispatch <span>→</span></button></div>
+      <button class="jump" id="to-line">↑ Back to Nora</button>
+    </section>
+  </div>
+  <footer><span id="mode">OFFLINE DEMO &nbsp; / &nbsp; NO MICROPHONE</span><span>FICTIONAL RADIO DRAMA</span></footer>
+</main>
+<dialog id="restart"><h2>Start a new case?</h2><p>This clears the current conversation and changes Eli’s location.</p><div><button id="keep">Keep playing</button><button id="clear">New case</button></div></dialog>
+<script src="case.js"></script><script src="tape.js"></script><script src="ui.js"></script>
+</body></html>

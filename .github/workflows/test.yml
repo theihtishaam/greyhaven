@@ -1,0 +1,21 @@
+name: Greyhaven checks
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm install --ignore-scripts --no-audit --no-fund
+      - run: npm install --no-save --ignore-scripts --no-audit --no-fund playwright@1.62.1
+      - run: GREYHAVEN_SCREEN=1 node --test test.cjs episode.test.cjs hosting.test.cjs wire.cjs browser.cjs experience.cjs
+      - run: npm run rehearse
+      - run: npm run build:web
+      - run: DRAMA_ENTRY=dist/index.html node --test experience.cjs
