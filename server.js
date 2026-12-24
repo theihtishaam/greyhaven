@@ -1,9 +1,10 @@
 'use strict';
 const { createServer } = require('node:http');
+const {setupBrowserVoice}=require('./browser-voice.cjs');
 const { operator, bridge } = require('./operator.js');
 const S = require('./story.js');
 const publicFiles=new Map([['/',['index.html','text/html; charset=utf-8']],['/index.html',['index.html','text/html; charset=utf-8']],
- ['/coast.css',['coast.css','text/css; charset=utf-8']],...['story.js','console.js','case.js','tape.js','map.js','ui.js'].map(f=>['/'+f,[f,'text/javascript; charset=utf-8']]),
+ ['/coast.css',['coast.css','text/css; charset=utf-8']],...['story.js','console.js','nora.js','case.js','tape.js','map.js','ui.js'].map(f=>['/'+f,[f,'text/javascript; charset=utf-8']]),
  ['/classic.html',['classic.html','text/html; charset=utf-8']],['/style.css',['style.css','text/css; charset=utf-8']]]);
 const { randomBytes } = require('node:crypto');
 const { conversation, createInterpreter } = require('./relay.js');
@@ -45,7 +46,7 @@ function settings(env) {
   return { port, account: env.TWILIO_ACCOUNT_SID, token: env.TWILIO_AUTH_TOKEN, origin: origin.origin };
 }
 
-function build({ config, validate, WebSocketServer, interpret, metric = () => {}, idleMs = 26000, drama=true }) {
+function build({ config, validate, WebSocketServer, interpret, metric = () => {}, idleMs = 26000, drama=true, browserVoice=null }) {
   const hub=bridge();
   const pending = new Map();
   const sockets = new WebSocketServer({ noServer: true, maxPayload: 32768, perMessageDeflate: false });
@@ -70,10 +71,31 @@ function build({ config, validate, WebSocketServer, interpret, metric = () => {}
         'X-Content-Type-Options': 'nosniff'
       }).end(req.method === 'HEAD' ? undefined : audio);
     }
+    if(drama&&req.url==='/browser/status'&&req.method==='GET'){
+      return res.writeHead(200,{'Content-Type':'application/json'}).end(JSON.stringify({enabled:!!browserVoice}));
+    }
+    if(drama&&browserVoice&&req.method==='GET'&&req.url==='/voice-sdk.js')
+      return res.writeHead(200,{'Content-Type':'text/javascript; charset=utf-8','X-Content-Type-Options':'nosniff'}).end(browserVoice.sdk);
+    if(drama&&req.url==='/browser/token'&&req.method==='POST'){
+      if(!browserVoice)return fail(503);
+      if(req.headers.origin!==config.origin||req.headers['content-type']!=='application/json')return fail(403);
+      try{
+        let body='';
+        for await(const part of req){body+=part;if(body.length>32)return fail(413)}
+        if(body.trim()!=='{}')return fail(400);
+        const token=browserVoice.grant();
+        if(!token)return fail(429);
+        return res.writeHead(200,{'Content-Type':'application/json','X-Content-Type-Options':'nosniff'}).end(JSON.stringify({token}));
+      }catch{return fail(503)}
+    }
     if(drama&&req.method==='GET'&&publicFiles.has(req.url)){
       const [file,mime]=publicFiles.get(req.url);
-      res.writeHead(200,{'Content-Type':mime,'X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','Content-Security-Policy':"default-src 'self'; frame-ancestors 'none'; object-src 'none'; style-src 'self' 'unsafe-inline'; base-uri 'none'"});
-      return res.end(require('node:fs').readFileSync(require('node:path').join(__dirname,file)));
+      let content=require('node:fs').readFileSync(require('node:path').join(__dirname,file));
+      const live=browserVoice&&file==='index.html';
+      const policy=live?"connect-src 'self' https://eventgw.twilio.com https://media.twiliocdn.com https://sdk.twilio.com wss://voice-js.roaming.twilio.com; media-src 'self' blob: mediastream: https://media.twiliocdn.com https://sdk.twilio.com":"connect-src 'self'";
+      if(live)content=content.toString('utf8').replace("connect-src 'self'",policy);
+      res.writeHead(200,{'Content-Type':mime,'X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','Permissions-Policy':'microphone=(self), camera=()','Content-Security-Policy':"default-src 'self'; frame-ancestors 'none'; object-src 'none'; style-src 'self' 'unsafe-inline'; base-uri 'none'; "+policy});
+      return res.end(content);
     }
     if(drama&&req.method==='POST'&&['/bridge/join','/bridge/chart'].includes(req.url)){
       if(req.headers.origin!==config.origin||req.headers['content-type']!=='application/json')return fail(403);
@@ -89,7 +111,8 @@ function build({ config, validate, WebSocketServer, interpret, metric = () => {}
         return res.writeHead(200,{'Content-Type':'application/json','X-Content-Type-Options':'nosniff'}).end(JSON.stringify(pairing?{key:value}:value));
       }catch{return fail(400)}
     }
-    if (req.url !== '/voice' || req.method !== 'POST') return fail(404);
+    const browserCall=drama&&browserVoice&&req.url==='/browser/voice';
+    if ((!browserCall&&req.url !== '/voice') || req.method !== 'POST') return fail(404);
     if (!/^application\/x-www-form-urlencoded(?:;|$)/i.test(req.headers['content-type'] || '')) return fail(415);
     try {
       let body = '';
@@ -99,7 +122,8 @@ function build({ config, validate, WebSocketServer, interpret, metric = () => {}
         params = Object.fromEntries(form);
       if (form.size !== Object.keys(params).length || params.AccountSid !== config.account) return fail(403);
       if (!/^CA[0-9a-f]{32}$/i.test(params.CallSid)) return fail(403);
-      if (!signed(req, config.origin + '/voice', params)) return fail(403);
+      if (!signed(req, config.origin + req.url, params)) return fail(403);
+      if (browserCall ? !browserVoice.claim(params.From) : /^client:/i.test(params.From||''))return fail(403);
       for (const [id, item] of pending)
         if (item.exp < Date.now()) pending.delete(id);
       if (pending.size >= 64 || sockets.clients.size >= 12) return fail(503);
@@ -199,7 +223,8 @@ function launch() {
   const interpret = createInterpreter({ apiKey: process.env.OPENAI_API_KEY, model: process.env.OPENAI_MODEL });
   const { WebSocketServer } = require('ws'), twilio = require('twilio');
   const metric = (event, value) => console.log(JSON.stringify({ event, value }));
-  return build({ config, validate: twilio.validateRequest, WebSocketServer, interpret, metric }).listen(config.port,
+  const browserVoice=setupBrowserVoice(process.env,config,twilio);
+  return build({ config, validate: twilio.validateRequest, WebSocketServer, interpret, metric, browserVoice }).listen(config.port,
     '127.0.0.1', () => console.log('Greyhaven HTTP listener ready'));
 }
 if (require.main === module) launch();

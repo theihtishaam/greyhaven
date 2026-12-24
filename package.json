@@ -6,13 +6,13 @@
   "engines": {"node": ">=22.14"},
   "scripts": {
     "build:web": "node web-build.cjs",
-    "test": "node --test test.cjs episode.test.cjs hosting.test.cjs",
+    "test": "node --test test.cjs episode.test.cjs hosting.test.cjs voice.test.cjs",
     "test:wire": "node --test wire.cjs",
-    "test:browser": "node --test browser.cjs experience.cjs",
+    "test:browser": "node --test browser.cjs experience.cjs voice-browser.cjs",
     "preflight": "node readiness.cjs",
     "report": "node readiness.cjs --report",
     "rehearse": "node rehearsal.cjs",
     "start": "node server.js"
   },
-  "dependencies": {"twilio": "6.4.1", "ws": "8.23.4"}
+  "dependencies": {"twilio": "6.4.1", "ws": "8.23.4", "@twilio/voice-sdk": "2.19.2"}
 }

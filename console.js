@@ -162,7 +162,7 @@ $('memory').onclick=()=>{
  'Only your three beats and their expiry are saved on this device if you opt in. Nothing is shared with the phone service. On a call, say “save signal” for a separate one-use code.',...choices);
 };
 document.addEventListener('keydown',e=>{
- if(e.target.tagName==='INPUT'||$('panel').open||e.repeat||e.altKey||e.metaKey||e.ctrlKey||watch)return;
+ if(e.target.tagName==='INPUT'||$('panel').open||$('nora').open||e.repeat||e.altKey||e.metaKey||e.ctrlKey||watch)return;
  const cmd={'1':'1','2':'2','4':'west','6':'east','7':'my signal','Escape':'cancel'}[e.key];
  const b=[...$('actions').children].find(x=>x.dataset.command===cmd);
  if(b){e.preventDefault();b.click()}
@@ -170,8 +170,8 @@ document.addEventListener('keydown',e=>{
 function stopWatching(){
  clearTimeout(pollTimer);watch=null;$('radio').hidden=false;$('deck').classList.remove('watch');
  $('session').textContent='Offline rehearsal';$('pair').textContent='Pair call';
- $('access').textContent='LOCAL DEMO · NO MICROPHONE';
- for(const k of ['sound','reset'])$(k).disabled=false;
+ $('access').textContent='LOCAL GAME · OPTIONAL VOICE';
+ for(const k of ['sound','reset','talk'])$(k).disabled=false;
 }
 async function post(path,key){
  const r=await fetch('/bridge/'+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({key}),cache:'no-store',signal:AbortSignal.timeout(5000)});
@@ -195,12 +195,14 @@ $('pair').onclick=()=>{
     const {key}=await post('join',pin.value);if(!$('panel').open)return;
     pin.value='';watch=key;halt();close();$('radio').hidden=true;$('deck').classList.add('watch');
     $('session').textContent='Live phone chart';$('pair').textContent='Disconnect';$('access').textContent='READ-ONLY · NO CALL TRANSCRIPT';
-    for(const k of ['sound','reset'])$(k).disabled=true;
+    for(const k of ['sound','reset','talk'])$(k).disabled=true;
     poll(key);
   }catch{tip.textContent='Code invalid, expired or service unavailable. Ask for a new chart code.';join.disabled=false}
  },'primary');
  dialog('Follow a phone call',tip,pin,join);pin.focus();
 };
 window.addEventListener('pagehide',()=>{halt();if(watch)stopWatching()});
+document.addEventListener('nora:pause',halt);
+document.addEventListener('nora:message',e=>{if(!watch)go(e.detail)});
 start(2,'121');
 })();

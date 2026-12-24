@@ -6,6 +6,10 @@ The [public game](https://greyhaven.ababiltechnology.com/) reached **Back on dec
 
 The downloadable source and standalone build have separate automated browser checks. Chrome loaded the game offline at 320, 390, 768, 1024 and 1440 pixels. The test reached **Signal returned** with a custom rhythm, forgot that saved rhythm on request and reached **Against the tide** in the next case. No microphone access is required.
 
+## Talk to Nora checks
+
+The browser tests use simulated local recognition and Twilio device events. They cover reviewing a transcript, editing and typing after permission denial, showing the keypad, muting and disconnecting. Server checks cover short-lived grants, signed requests and one-time use. No live conversation, microphone accuracy or provider round trip is established by these checks.
+
 ## Clean installation on GitHub Actions
 
 [Run 1 on commit 8660304](https://github.com/theihtishaam/greyhaven/actions/runs/51469046662) passed all 59 checks with no skips, then rebuilt the standalone game and passed its browser check. The Linux runner installed the official Twilio SDK and ws from npm. The tests exercised the SDK's signature validation on synthetic requests, simultaneous calls, interruptions, keypad input, replay and disconnection over loopback. The run needed no phone number, private provider credentials or live model.

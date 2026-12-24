@@ -88,7 +88,7 @@ test('Release preflight fails closed for fixtures, private values and mismatched
   const mock = {
     twilio: { validateRequest() {} }, ws: { WebSocketServer: class {} },
     './package-lock.json': { packages: { '': { dependencies }, 'node_modules/twilio': { version: dependencies.twilio },
-      'node_modules/ws': { version: dependencies.ws } } }
+      'node_modules/ws': { version: dependencies.ws }, 'node_modules/@twilio/voice-sdk': { version: dependencies['@twilio/voice-sdk'] } } }
   };
   const load = name => mock[name];
   assert.ok(preflight(env, load).every(c => c.ok));

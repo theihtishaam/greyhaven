@@ -97,6 +97,29 @@ dialog::backdrop{background:#010d10c9;backdrop-filter:blur(7px)}
 @media(max-width:820px){header,main{width:92%;max-width:690px}.deck{grid-template-columns:minmax(0,1fr)}.lead{display:block}.status{margin:10px 0 0}.status{justify-content:flex-start}.identity{font-size:14px;gap:5px}.tools{gap:6px}.tools button{font-size:13px;padding:9px}.radio{min-height:0}.callhead,.charthead{min-height:72px}.badge{width:45px;height:45px}.flow{min-height:220px}.sea{min-height:325px}.lead{padding:16px 0 20px}footer{gap:9px}}
 @media(max-width:570px){header{padding:10px 0;flex-wrap:wrap;gap:6px}.tools{width:100%}.tools button{flex:1;padding:8px 4px;height:40px}.identity svg{width:30px;height:31px}h1{font-size:clamp(30px,7.8vw,43px)}.lead small{font-size:10px}.lead{padding:12px 0 14px}.name h2,.charthead h2{font-size:24px}#heard{font-size:21px}.flow{min-height:170px}.callhead{gap:10px}.footline button{font-size:12px;padding-inline:2px;min-height:43px}.site{min-width:108px}.site small{font-size:10.5px}.proofs div{padding:0 6px}.proofs small{font-size:10px;letter-spacing:0}.proofs b{font-size:13px}#launch{font-size:8px}#matches{font-size:10px;padding:4px 6px}#meter{width:20%}.chartfoot{padding:5px 14px}.sea{min-height:292px}.orient{top:49%}#form{margin-top:0}.watch .sea{min-height:390px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+#talk{background:var(--cyan);border-color:var(--cyan);color:var(--ink);display:inline-flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap}
+#talk:hover{background:#acffeb}
+#nora{max-height:min(92dvh,820px);padding:clamp(15px,4vw,26px);overflow:auto;overscroll-behavior:contain}
+#nora h2{font:normal 32px var(--serif);margin:.15em 0}
+#nora h3{font:normal 23px var(--serif);margin:0}
+#nora p{font:15px/1.45 "Segoe UI",sans-serif;margin:9px 0 12px;color:#d4e6df}
+#nora .fine{font-size:13px;color:#aecbc5;margin-bottom:0}
+#nora section,#nora-during{border-top:1px solid var(--border);padding-top:16px;margin-top:16px}
+#nora small,#nora-form label,#nora #nora-timer{font:700 12px/1.4 var(--mono);letter-spacing:.07em;color:var(--cyan);text-transform:uppercase}
+#nora-badge{display:inline-block;margin-left:8px;color:var(--amber)!important}
+#nora-form label{display:block;margin:13px 0 5px}
+#nora-form div,.call-buttons{display:flex;gap:8px}
+#nora-text{width:100%;min-width:0;border:1px solid #668583;border-radius:8px;color:var(--cream);background:#071d21;padding:11px;font:16px "Segoe UI",sans-serif}
+#nora button{min-height:44px;min-width:44px}
+#nora-pad{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:12px 0}
+#nora-pad button{font:20px var(--mono);padding:8px}
+#nora-end{background:#ffad90;border-color:#ffad90;color:#261a16;flex:1}
+#nora-mute[aria-pressed=true]{border-color:var(--amber);color:var(--amber)}
+#nora #nora-feedback{margin:8px 0 0;color:var(--amber)}
+#nora-feedback:empty{display:none}
+#nora button:disabled{opacity:.58;cursor:default}
+@media(max-width:760px){header{flex-wrap:wrap}.tools{width:100%}.tools button{flex:1}.tools #talk{flex:1.4}}
+@media(max-width:570px){.tools{display:grid;grid-template-columns:1fr 1fr 1fr}.tools #talk{grid-column:1/-1;height:44px}.tools button{white-space:nowrap}}
 
 .site{width:158px}
 @media(max-width:1050px){.site{width:141px}}

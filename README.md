@@ -12,7 +12,7 @@ An interactive radio mystery by Ihtisham Ahmad for the Twilio Voice AI Hackathon
 
 ## Try it in a browser
 
-Start with **Play tape**. Count the bells, listen for Eli's knocks and answer him. If you prefer to play offline, open `index.html` from a local copy. English device speech is optional. The original two-knock mystery remains in `classic.html`.
+Choose **Talk to Nora**, type “play tape” and press **Send**, or use the **Play tape** button. Count the bells, listen for Eli's knocks and answer him. If you prefer to play offline, open `index.html` from a local copy. English device speech is optional. The original two-knock mystery remains in `classic.html`.
 
 <details>
 <summary>Stuck? Reveal a walkthrough for the first case</summary>
@@ -41,6 +41,20 @@ Start with **Play tape**. Count the bells, listen for Eli's knocks and answer hi
 | The crew returns | Choose whether to keep the rhythm | A one-use code can bring the signal back on a subsequent call. |
 
 Five written conclusions include an interrupted rescue, a personal signal returned, a standard recovery, a lifeboat recovery and a diversion. There is no real dispatch.
+
+## Talk to Nora
+
+Select **Talk to Nora** in the header to type one message or dictate it on a supported device. Try “play tape”. The game waits for **Send** before applying the command. On-device dictation requires local US English recognition and its installed language pack. It never switches to a cloud speech recognizer. The standalone edition makes no API calls. Device speech is optional.
+
+### Live browser calling
+
+The server version adds a separate **Start voice call** control when configured. A new call starts a separate case. Mute, the 12-key pad and End call are available during a call. Closing the panel disconnects, leaving the local case in place. Browser calls are disabled by default. The hosted static game has no token endpoint.
+
+1. Install the pinned dependencies, including the Voice JavaScript SDK. Use the [managed Node instructions](docs/hosting.md) to serve this project through a single HTTPS origin, including WebSocket upgrades. Serve the Node homepage instead of the static build for this mode.
+2. Configure a dedicated TwiML App with Voice Request URL set to the public origin plus `/browser/voice` using POST. Set a separate incoming phone number webhook to `/voice`. Both paths use the same signed Conversation Relay session. Do not configure any forwarding or dialing behavior in the app.
+3. Supply a US1 API key and secret for the same account and the dedicated app SID in the private environment. Set `ENABLE_BROWSER_CALLS=1` only when Conversation Relay access, an AI backend, the number and a usage budget have been confirmed. No secret belongs in client HTML.
+4. Set provider spending alerts and access controls at the proxy before enabling. Each same-origin POST issues a 90-second, outgoing-only token with a random identity. The signed app webhook consumes that identity once. Default limits are three grants per minute and twenty per hour across this process. These limits reset on restart and are not a spending cap.
+5. Test a consenting caller’s microphone, cancellation during setup, interruptions, keypad, mute, recovery and hang-up. A successful simulated run does not verify provider routing. To turn off browser access, unset the flag and restart.
 
 ## Telephone design
 

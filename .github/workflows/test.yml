@@ -15,7 +15,7 @@ jobs:
           node-version: '24'
       - run: npm install --ignore-scripts --no-audit --no-fund
       - run: npm install --no-save --ignore-scripts --no-audit --no-fund playwright@1.62.1
-      - run: GREYHAVEN_SCREEN=1 node --test test.cjs episode.test.cjs hosting.test.cjs wire.cjs browser.cjs experience.cjs
+      - run: GREYHAVEN_SCREEN=1 node --test test.cjs episode.test.cjs hosting.test.cjs wire.cjs browser.cjs experience.cjs voice.test.cjs voice-browser.cjs
       - run: npm run rehearse
       - run: npm run build:web
-      - run: DRAMA_ENTRY=dist/index.html node --test experience.cjs
+      - run: DRAMA_ENTRY=dist/index.html node --test experience.cjs voice-browser.cjs
