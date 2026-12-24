@@ -41,10 +41,10 @@ if(!process.env.DRAMA_ENTRY)test('Twilio browser flow connects by choice, handle
  const b=await chromium.launch({channel:'chrome',headless:true});t.after(()=>b.close());
  const p=await b.newPage({reducedMotion:'reduce'});p.setDefaultTimeout(4500);
  const requests=[],errors=[];p.on('pageerror',e=>errors.push(e.message));
- const sdk=`class Bus {on(name,f){this[name]=f}}
+ const sdk=`class Bus {handlers={};on(name,f){this.handlers[name]=f}}
  class Device extends Bus {async connect(){
   if(window.deny)throw Object.assign(Error(),{name:'NotAllowedError'});
-  const c=new Bus();c.sendDigits=n=>window.pressed=n;c.status=()=>'open';c.mute=b=>window.muted=b;c.disconnect=()=>window.done=true;return c}
+  const c=new Bus();c.sendDigits=n=>window.pressed=n;c.status=()=>'open';c.mute=b=>window.muted=b;c.disconnect=()=>{window.done=true;c.handlers.disconnect?.()};return c}
   destroy(){window.destroyed=true}}
  window.Twilio={Device}`;
  await p.route('**/*',async route=>{
