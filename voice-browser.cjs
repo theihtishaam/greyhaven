@@ -67,3 +67,14 @@ if(!process.env.DRAMA_ENTRY)test('Twilio browser flow connects by choice, handle
  assert.deepEqual(errors,[]);assert.equal(requests.filter(x=>x==='/browser/token').length,2);
 })
 
+const sdkPath=path.join(__dirname,'node_modules','@twilio','voice-sdk','dist','twilio.min.js');
+if(!process.env.DRAMA_ENTRY&&require('node:fs').existsSync(sdkPath)){
+ test('The installed Voice SDK exports a Device in Chrome with no call or network', {timeout:30000},async t=>{
+  const b=await chromium.launch({channel:'chrome',headless:true});t.after(()=>b.close());
+  const p=await b.newPage({offline:true});
+  const unexpected=[];p.on('request',r=>unexpected.push(r.url()));
+  await p.addScriptTag({path:sdkPath});
+  assert.deepEqual(await p.evaluate(()=>[typeof window.Twilio?.Device,typeof window.Twilio?.Device?.prototype?.connect]),['function','function']);
+  assert.deepEqual(unexpected,[]);
+ });
+}

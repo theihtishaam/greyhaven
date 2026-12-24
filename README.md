@@ -12,6 +12,8 @@ An interactive radio mystery by Ihtisham Ahmad for the Twilio Voice AI Hackathon
 
 ## Try it in a browser
 
+For the latest tested standalone game, open a successful **main** run in [Greyhaven checks](https://github.com/theihtishaam/greyhaven/actions/workflows/test.yml). Sign in to GitHub, download **greyhaven-browser** under Artifacts, unzip it and open `index.html`. The artifact contains just the game. It does not include the phone server.
+
 Choose **Talk to Nora**, type “play tape” and press **Send**, or use the **Play tape** button. Count the bells, listen for Eli's knocks and answer him. If you prefer to play offline, open `index.html` from a local copy. English device speech is optional. The original two-knock mystery remains in `classic.html`.
 
 <details>

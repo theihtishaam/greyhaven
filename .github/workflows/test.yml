@@ -19,3 +19,11 @@ jobs:
       - run: npm run rehearse
       - run: npm run build:web
       - run: DRAMA_ENTRY=dist/index.html node --test experience.cjs voice-browser.cjs
+      - name: Save tested browser edition
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        uses: actions/upload-artifact@v7
+        with:
+          name: greyhaven-browser
+          path: dist/index.html
+          if-no-files-found: error
+          retention-days: 45
